@@ -18,9 +18,13 @@ env:
 permissions:
   contents: read
 
+# One run at a time (they edit the same issues and log file). GitHub keeps only the NEWEST waiting run of a
+# group and cancels older waiting ones - when the relay starts one run per new issue (6-9 within a minute),
+# most were cancelled and their issues waited for the daily run. So every run now also sweeps ALL open
+# needs-text issues: the one waiting run that survives picks up the issues of the cancelled ones.
 concurrency:
   group: fill-job-text
-  cancel-in-progress: false
+  cancel-in-progress: false   # never stop a run that already started
 
 jobs:
   fill:
@@ -46,13 +50,16 @@ jobs:
           ISSUE: ${{ inputs.issue }}
         run: |
           set +e
+          : > fill-output.txt; : > all-filled.txt; status=0
           if [ -n "$ISSUE" ]; then
             [[ "$ISSUE" =~ ^[0-9]+$ ]] || { echo "Issue must be a number"; exit 1; }
-            python tools/fill_job_text.py --issue "$ISSUE" > fill-output.txt 2>&1
-          else
-            python tools/fill_job_text.py > fill-output.txt 2>&1
+            python tools/fill_job_text.py --issue "$ISSUE" >> fill-output.txt 2>&1 || status=$?
+            cat data/filled.txt >> all-filled.txt 2>/dev/null; echo >> all-filled.txt
+            echo "=== also checking every other open needs-text issue" >> fill-output.txt
           fi
-          status=$?
+          python tools/fill_job_text.py >> fill-output.txt 2>&1 || status=$?
+          cat data/filled.txt >> all-filled.txt 2>/dev/null
+          sort -un all-filled.txt | grep -E '^[0-9]+$' > data/filled.txt || true
           for n in $(cat data/filled.txt 2>/dev/null); do
             echo "=== tailoring issue #$n" >> fill-output.txt
             python tailor.py --issue "$n" >> fill-output.txt 2>&1 || echo "  (could not tailor #$n)" >> fill-output.txt

@@ -703,7 +703,7 @@ JOIN = [              # join.com/companies/COMPANY (German start-ups, from the A
 
 PHENOM = [            # big-company career sites on Phenom (found by tools/detect_ats.py)
     "careers.abb", "careers.allianz.com", "careers.cisco.com", "careers.dhl.com", "careers.exyte.net",
-    "careers.hellofresh.com", "careers.roche.com", "jobs.kuehne-nagel.com", "jobs.thermofisher.com",
+    "careers.roche.com", "jobs.kuehne-nagel.com", "jobs.thermofisher.com",
     "www.careers.philips.com", "careers.mastercard.com", "career.lanxess.com", "jobs.proximus.com",
     "careers.justeattakeaway.com",            # added by detect_ats
     "careers.hugoboss.com",            # added by detect_ats

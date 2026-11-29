@@ -14,6 +14,7 @@ Safety & cost rules built in:
 
 import json
 import os
+import re
 import time
 from pathlib import Path
 
@@ -134,9 +135,10 @@ def _sleep(seconds: float) -> None:
 # Google's free Gemini is often overloaded (503 for an hour+). With the secret GROQ_API_KEY set, the robot
 # switches to Groq for the rest of the run after Gemini has been busy twice. Each Groq model has its own
 # free limits (e.g. 30 requests/min, 8K tokens/min), so we rotate between them on "too many requests".
+# (llama-3.3-70b-versatile was shut down by Groq on 16 Aug 2026; Groq recommends gpt-oss-120b or qwen3.6-27b.)
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODELS = [m for m in (os.environ.get("GROQ_MODELS") or
-                           "openai/gpt-oss-120b,openai/gpt-oss-20b,llama-3.3-70b-versatile").split(",") if m.strip()]
+                           "openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.6-27b").split(",") if m.strip()]
 USE_FALLBACK = False         # set once Gemini was busy in this run (only if GROQ_API_KEY exists)
 
 
@@ -172,6 +174,7 @@ def _ask_groq(prompt: str, temperature: float) -> dict:
             r.raise_for_status()
             try:
                 text = r.json()["choices"][0]["message"]["content"].strip()
+                text = re.sub(r"(?s)<think>.*?</think>", "", text).strip()   # qwen may show its reasoning
                 text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
                 return json.loads(text)
             except (KeyError, IndexError, ValueError):

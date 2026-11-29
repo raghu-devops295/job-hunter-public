@@ -40,7 +40,7 @@ Add the repo secret `APIFY_TOKEN` (Settings → Secrets and variables → Action
 
 ## Optional: Groq fallback when Gemini is busy
 
-Google's free Gemini API is often overloaded (HTTP 503). Add the repo secret `GROQ_API_KEY` (free account at console.groq.com, no card) and the robot switches to Groq (`openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `llama-3.3-70b-versatile`, rotated on rate limits) for the rest of a run after Gemini has been busy twice. Without the key, the robot ranks unscored jobs by rules and checks them next run.
+Google's free Gemini API is often overloaded (HTTP 503). Add the repo secret `GROQ_API_KEY` (free account at console.groq.com, no card) and the robot switches to Groq (`openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.6-27b`, rotated on rate limits) for the rest of a run after Gemini has been busy twice. Without the key, the robot ranks unscored jobs by rules and checks them next run.
 
 ## Public code, private data
 
