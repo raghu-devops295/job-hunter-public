@@ -177,6 +177,11 @@ GREENHOUSE = [
     "proton",            # added by find_companies
     "gitlabcrm",            # added by detect_ats
     "zscaler",            # added by find_companies
+    "dataiku",            # added by find_companies
+    "fiskaly",            # added by find_companies
+    "fxpro",            # added by find_companies
+    "godaddy",            # added by find_companies
+    "simscale",            # added by find_companies
 ]
 
 LEVER = [
@@ -375,6 +380,9 @@ ASHBY = [
     "saily",            # added by find_companies
     "rerun",            # added by detect_ats
     "zauber",            # added by detect_ats
+    "lovable",            # added by find_companies
+    "paradox",            # added by find_companies
+    "tandem-health",            # added by find_companies
 ]
 
 RECRUITEE = [
@@ -436,6 +444,8 @@ RECRUITEE = [
     "wtss",            # added by find_companies
     "distribusiontechnologies",            # added by find_companies
     "quality",            # added by find_companies
+    "gigastorage",            # added by find_companies
+    "machinelearningreply",            # added by find_companies
 ]
 
 SMARTRECRUITERS = [   # filled by tools/find_companies.py
@@ -491,6 +501,8 @@ SMARTRECRUITERS = [   # filled by tools/find_companies.py
     "version1",            # added by find_companies
     "sia",            # added by find_companies
     "renesaselectronics",            # added by find_companies
+    "ipsways",            # added by find_companies
+    "talan",            # added by find_companies
 ]
 
 PERSONIO = [          # filled by tools/find_companies.py
@@ -699,6 +711,9 @@ JOIN = [              # join.com/companies/COMPANY (German start-ups, from the A
     "group24",            # added by find_companies
     "netlogix",            # added by find_companies
     "bizfactory",            # added by find_companies
+    "hellomed",            # added by find_companies
+    "simscale",            # added by find_companies
+    "getweflowcom",            # added by detect_ats
 ]
 
 PHENOM = [            # big-company career sites on Phenom (found by tools/detect_ats.py)
@@ -707,6 +722,7 @@ PHENOM = [            # big-company career sites on Phenom (found by tools/detec
     "www.careers.philips.com", "careers.mastercard.com", "career.lanxess.com", "jobs.proximus.com",
     "careers.justeattakeaway.com",            # added by detect_ats
     "careers.hugoboss.com",            # added by detect_ats
+    "careers.hellofresh.com",            # added by detect_ats
 ]
 SUCCESSFACTORS = [    # SAP SuccessFactors "Career Site Builder" sites (found by tools/detect_ats.py)
     "basf.jobs", "careers.faurecia.com", "careers.jenoptik.com", "jobs.hannover-re.com",
