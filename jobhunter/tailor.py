@@ -456,6 +456,20 @@ def restore_dropped(plan: dict, resume: dict, keywords: dict) -> list[str]:
     return restored
 
 
+def keep_own_words(plan: dict, resume: dict) -> bool:
+    """settings.human_wording: true -> the summary and every bullet use YOUR text from resume.yaml word for
+    word. The AI still picks the headline, which bullets to show, their order and the skills - but it never
+    rewrites your sentences, so the resume reads like you wrote it (Dec 2026: recruiters flag AI-sounding CVs)."""
+    if not (resume.get("settings") or {}).get("human_wording"):
+        return False
+    plan["summary"] = " ".join(str(resume["summary_facts"]).split())
+    for role in resume["experience"]:
+        for b in plan.get(role["id"], []):
+            if b.get("id") in role["bullets"]:
+                b["text"] = role["bullets"][b["id"]]
+    return True
+
+
 def tailor(job: dict, gate: bool = True) -> dict:
     reasons = posting_guard.check(job)
     if reasons:
@@ -478,6 +492,8 @@ def tailor(job: dict, gate: bool = True) -> dict:
         back = restore_dropped(plan, resume, keywords)
         if back:
             fixes.append(f"re-added from your master resume: {', '.join(back)}")
+        if keep_own_words(plan, resume):
+            fixes.append("kept your own wording (settings.human_wording) - AI only chose and ordered bullets and skills")
         all_fixes += fixes
         score, matched, missing = ats_score(plan_text(plan, resume), keywords)
         print(f"   round {round_no}: ATS keyword score {score}%  (missing: {', '.join(missing) or '-'})")

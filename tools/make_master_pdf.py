@@ -3,7 +3,8 @@
     RESUME_FILE=path/to/resume.yaml python tools/make_master_pdf.py out.pdf [europe|gulf|india]
 
 The region picks the second header line (relocation / visa / notice) from contact.line2_by_region.
-Bullet order: resume.yaml `master_order: {<role id>: [bullet ids]}` if given, else the order in the file.
+Bullets: resume.yaml `master_order: {<role id>: [bullet ids]}` picks WHICH bullets and their order (others are left out);
+without it, all bullets in file order.
 """
 import os
 import sys
@@ -28,7 +29,8 @@ def main() -> None:
     order = resume.get("master_order") or {}
     for role in resume["experience"]:
         ids = [b for b in order.get(role["id"], []) if b in role["bullets"]]
-        ids += [b for b in role["bullets"] if b not in ids]
+        if not ids:                               # no order given for this role -> all bullets, file order
+            ids = list(role["bullets"])
         plan[role["id"]] = [{"id": bid, "text": role["bullets"][bid]} for bid in ids]
     out.parent.mkdir(parents=True, exist_ok=True)
     tailor.render_pdf({"plan": plan, "resume": resume, "region": region}, out)
