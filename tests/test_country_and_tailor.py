@@ -179,12 +179,13 @@ def test_gulf_nationals_only_skipped():
     assert filters.find_dealbreaker(j) is not None
 
 
-def test_pick_skips_agencies_reposters_non_english_and_weak_fit():
+def test_pick_skips_agencies_reposters_and_weak_fit():
     mk = lambda c, f, r, lang="english": {"id": c, "title": "Senior DevOps Engineer " + c, "company": c, "rank": r,
                                           "fit": {"fit": f}, "ad_language": lang}
-    jobs = [mk("Adyen", 80, 70), mk("Hays", 85, 80), mk("jobgether", 90, 80), mk("Bol", 60, 70),
-            mk("Siemens", 80, 70, "german"), mk("NORDkind Recruiting GmbH", 80, 70)]
-    assert [j["company"] for j in tracker.pick(jobs, set())] == ["Adyen"]
+    jobs = [mk("Adyen", 80, 70), mk("Hays", 85, 80), mk("jobgether", 90, 80), mk("Bol", 55, 70),
+            mk("Siemens", 80, 70, "german"), mk("NORDkind Recruiting GmbH", 80, 70), mk("Bunq", 60, 65)]
+    # fit 60+ kept, ads in another language kept (no language requirement), agencies/reposters/fit<60 skipped
+    assert [j["company"] for j in tracker.pick(jobs, set())] == ["Adyen", "Siemens", "Bunq"]
 
 
 def test_agency_kept_only_with_visa_help():

@@ -49,8 +49,10 @@ STRETCH_RANK = 50            # rank 50-59        -> issue labelled "fit-stretch"
 TARGET_PER_RUN = 6           # if a run gives fewer than 8 issues, top up with the next best jobs...
 STRETCH_FLOOR = 50           # ...but never below rank 50 (below that it's noise)
 MAX_ISSUES_PER_RUN = 10      # never flood your inbox
-MAX_NON_ENGLISH_PER_RUN = int(os.environ.get("MAX_NON_ENGLISH") or 0)  # German/Dutch/Danish ads: off (Nov 2026 review)
-MIN_FIT = int(os.environ.get("MIN_FIT") or 70)   # SKILL GATE: Gemini skill fit 70+ for ANY issue (was 55; raised Nov 2026)
+# Ads written in German/Dutch/Danish... are kept when they do NOT require that language (the language
+# filters and the AI check already skip "fluent German required" etc.). Labelled ad-not-english. (Dec 2026)
+MAX_NON_ENGLISH_PER_RUN = int(os.environ.get("MAX_NON_ENGLISH", "10"))
+MIN_FIT = int(os.environ.get("MIN_FIT") or 60)   # SKILL GATE: AI skill fit 60+ for ANY issue (55 -> 70 in Nov, 60 since Dec 2026)
 STRONG_FIT = 70              # "fit-strong" needs rank 60+ AND skill fit 70+
 
 LABELS = {   # name: colour (hex, no #)
@@ -173,7 +175,7 @@ def remember_jobs(jobs: list[dict]) -> None:
 def pick(jobs: list[dict], already: set[str]) -> list[dict]:
     """
     Choose which jobs become issues this run:
-      0. only jobs whose Gemini SKILL FIT is MIN_FIT (70)+, not from a recruitment agency, - titles and keywords can't carry a weak match
+      0. only jobs whose Gemini SKILL FIT is MIN_FIT (60)+, not from a recruitment agency, - titles and keywords can't carry a weak match
       1. every job with rank >= STRETCH_RANK (50)                      (strong + stretch)
       2. if that's fewer than TARGET_PER_RUN (8), add the next best jobs down to STRETCH_FLOOR (45)
     Jobs that already have an issue are ignored. Best first, max MAX_ISSUES_PER_RUN.
