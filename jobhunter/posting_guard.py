@@ -7,7 +7,18 @@ Flagged ads are not sent to Gemini and are not tailored. Read them by hand inste
 """
 import re
 
-HIDDEN_CHARS = re.compile("[​-‏‪-‮⁠-⁤﻿]|[\U000E0000-\U000E007F]")
+# Harmless formatting characters that LinkedIn / ATS editors put in many normal ads (zero-width space and
+# joiners, word joiner, byte-order mark, left/right marks). They are removed, not flagged - flagging them
+# skipped ~5 real jobs per run (Dec 2026).
+HARMLESS_INVISIBLE = re.compile("[​-‏⁠-⁤﻿]")
+# Characters that can really HIDE text from a human reader: Unicode tag characters (invisible ASCII copies)
+# and bidirectional overrides/isolates (reorder text on screen). These still flag the ad.
+HIDDEN_CHARS = re.compile("[‪-‮⁦-⁩]|[\U000E0000-\U000E007F]")
+
+
+def clean(text: str) -> str:
+    """Text with the harmless invisible characters removed."""
+    return HARMLESS_INVISIBLE.sub("", text or "")
 
 INSTRUCTION_PATTERNS = [re.compile(p, re.IGNORECASE) for p in [
     r"ignore (all |any |the )?(previous|prior|above|earlier|your) (instructions|rules|prompts?)",
@@ -22,6 +33,9 @@ INSTRUCTION_PATTERNS = [re.compile(p, re.IGNORECASE) for p in [
 
 def check(job: dict) -> list[str]:
     """Return reasons the ad looks unsafe. Empty list = passed."""
+    for field in ("title", "description"):          # strip harmless zero-width characters in place
+        if job.get(field):
+            job[field] = clean(job[field])
     text = f"{job.get('title') or ''} {job.get('description') or ''}"
     reasons = []
     if HIDDEN_CHARS.search(text):
