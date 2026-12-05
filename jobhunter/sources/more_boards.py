@@ -9,6 +9,7 @@ it prints a warning and the run carries on.
 """
 
 import re
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -170,8 +171,17 @@ JOBINDEX_SEARCHES = ["devops", "platform engineer", "site reliability engineer",
 def _jobindex_rss(base: str, source: str) -> list[dict]:
     """Jobindex and IT-jobbank (same company, same RSS format): one feed per search word."""
     jobs, seen = [], set()
-    for term in JOBINDEX_SEARCHES:
-        r = requests.get(f"{base}/jobsoegning.rss", params={"q": term}, headers=HEADERS, timeout=30)
+    for i, term in enumerate(JOBINDEX_SEARCHES):
+        if i:
+            time.sleep(3)                      # both sites answer 429 "Too Many Requests" to quick bursts (5 Dec)
+        for wait in (0, 20, 60):               # retry a 429 twice, slower each time
+            time.sleep(wait)
+            r = requests.get(f"{base}/jobsoegning.rss", params={"q": term}, headers=HEADERS, timeout=30)
+            if r.status_code != 429:
+                break
+        if r.status_code == 429:               # still blocked: keep what we have instead of losing the whole board
+            print(f"    {source}: 429 on '{term}' - stopped early with {len(jobs)} jobs")
+            break
         r.raise_for_status()
         for item in ET.fromstring(r.content).iter("item"):
             text = lambda tag: (item.findtext(tag) or "").strip()
