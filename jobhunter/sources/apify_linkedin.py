@@ -76,6 +76,14 @@ def search_urls(countries: list[str], keyword: str) -> list[str]:
 
 
 def fetch() -> list[dict]:
+    # Apify's free plan is $5/month - enough for ONE LinkedIn search a day. Manual "Run workflow" clicks
+    # (6 on 30 Nov) used it up and LinkedIn was off from 1-24 Dec. So only the daily scheduled run uses it,
+    # unless the repo variable LINKEDIN_ON_MANUAL is "1".
+    event = os.environ.get("GITHUB_EVENT_NAME", "")
+    if event and event != "schedule" and os.environ.get("LINKEDIN_ON_MANUAL") != "1":
+        print("    LinkedIn via Apify: skipped on manual runs to save the free $5/month "
+              "(set repo variable LINKEDIN_ON_MANUAL=1 to allow)")
+        return []
     token = os.environ.get("APIFY_TOKEN")
     if not token:
         print("    LinkedIn via Apify: skipped (no APIFY_TOKEN secret)")
