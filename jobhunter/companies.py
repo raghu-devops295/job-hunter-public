@@ -182,6 +182,8 @@ GREENHOUSE = [
     "fxpro",            # added by find_companies
     "godaddy",            # added by find_companies
     "simscale",            # added by find_companies
+    "mavenclinic",            # added by find_companies
+    "purestorage",            # added by find_companies
 ]
 
 LEVER = [
@@ -383,6 +385,13 @@ ASHBY = [
     "lovable",            # added by find_companies
     "paradox",            # added by find_companies
     "tandem-health",            # added by find_companies
+    "arkane-cloud",            # added by find_companies
+    "bluedolphin",            # added by find_companies
+    "pandektes",            # added by find_companies
+    "sanovio",            # added by find_companies
+    "snyk",            # added by find_companies
+    "vio",            # added by find_companies
+    "integral-de",            # added by detect_ats
 ]
 
 RECRUITEE = [
@@ -446,6 +455,7 @@ RECRUITEE = [
     "quality",            # added by find_companies
     "gigastorage",            # added by find_companies
     "machinelearningreply",            # added by find_companies
+    "invisix",            # added by find_companies
 ]
 
 SMARTRECRUITERS = [   # filled by tools/find_companies.py
@@ -581,6 +591,8 @@ PERSONIO = [          # filled by tools/find_companies.py
     "dyn-media-gmbh",            # added by detect_ats
     "deepspin-gmbh",            # added by detect_ats
     "platoapp",            # added by detect_ats
+    "4screen",            # added by find_companies
+    "banxware",            # added by find_companies
 ]
 
 WORKABLE = [          # filled by tools/find_companies.py
@@ -673,6 +685,7 @@ TEAMTAILOR = [        # COMPANY.teamtailor.com
     "egmont",            # added by find_companies
     "gitguardian",            # added by find_companies
     "eficode",            # added by find_companies
+    "zenitech",            # added by find_companies
 ]
 JOIN = [              # join.com/companies/COMPANY (German start-ups, from the AIH list)
     "accountable", "advanced-store", "aeyde", "automaited", "akkuracy", "atopia", "aurahealth1", "autobahn-security",
