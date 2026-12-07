@@ -111,6 +111,29 @@ def _existing_job_ids() -> set[str]:
         page += 1
 
 
+def _applied_keys() -> set[str]:
+    """Jobs you already applied to OUTSIDE the tracker (the nightly inbox check reads application
+    confirmations in Gmail and writes 'Company | Job title' lines to lists/applied.txt in the PRIVATE
+    repo). Read it straight from there - it never lands in this public repo. A job with the same
+    title|company key gets no new issue. A line with only a company and '*' as the title blocks every
+    job from that company (use it when a company has said no)."""
+    r = requests.get(f"{API}/repos/{REPO}/contents/lists/applied.txt", headers=_headers(), timeout=30)
+    if not r.ok:
+        return set()
+    import base64
+    keys = set()
+    for line in base64.b64decode(r.json()["content"]).decode("utf-8").splitlines():
+        if line.startswith("#") or "|" not in line:
+            continue
+        company, title = (x.strip() for x in line.split("|", 1)[:2])
+        title = title.split("|")[0].strip()
+        if title == "*":
+            keys.add("company:" + re.sub(r"[^a-z0-9]", "", re.split(r" \(", company)[0].lower())[:12])
+        elif company and title:
+            keys.add(same_job_key(title, company))
+    return keys
+
+
 def _issue_text(job: dict) -> tuple[str, str, list[str]]:
     fit = job.get("fit") or {}
     where = job["location"] or ("Remote" if job.get("remote") else "")
@@ -185,7 +208,7 @@ def pick(jobs: list[dict], already: set[str]) -> list[dict]:
         if SKIP_AGENCIES and is_agency(j) and not agency_ok(j):
             continue
         key = same_job_key(j["title"], j["company"])
-        if j["id"] in seen or key in seen:
+        if j["id"] in seen or key in seen or "company:" + key.split("|")[1] in seen:
             continue
         seen.add(key)
         candidates.append(j)
@@ -231,7 +254,9 @@ def publish(jobs: list[dict]) -> None:
         return   # on your laptop: nothing to do
 
     _ensure_labels()
-    chosen = pick(jobs, _existing_job_ids())
+    applied = _applied_keys()
+    print(f"Tracker: {len(applied)} already-applied job(s) from lists/applied.txt will be skipped.")
+    chosen = pick(jobs, _existing_job_ids() | applied)
     if not chosen:
         print("Tracker: no new matches for GitHub Issues this time.")
         return
