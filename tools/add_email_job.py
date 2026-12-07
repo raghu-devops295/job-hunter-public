@@ -18,7 +18,7 @@ from jobhunter import filters, salary, tracker   # noqa: E402
 API, REPO, H = tracker.API, tracker.REPO, tracker._headers()
 requests.post(f"{API}/repos/{REPO}/labels", headers=H, json={"name": "from-email", "color": "d4c5f9"}, timeout=30)
 requests.post(f"{API}/repos/{REPO}/labels", headers=H, json={"name": "needs-text", "color": "fbca04"}, timeout=30)
-existing = tracker._existing_job_ids()
+existing = tracker._existing_job_ids() | tracker._applied_keys()   # + jobs already applied to (lists/applied.txt)
 MIN_TEXT = 1500   # characters of job text needed before auto-tailoring
 
 for job in json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")):
@@ -28,8 +28,9 @@ for job in json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")):
         print(f"   skipped (location): {job['title']} – {job['company']}: {reason}")
         continue
     job_id = f"email-{job['url'].rstrip('/').split('/')[-1]}"
-    if job_id in existing or tracker.same_job_key(job["title"], job["company"]) in existing:
-        print(f"   already tracked: {job['title']} – {job['company']}")
+    key = tracker.same_job_key(job["title"], job["company"])
+    if job_id in existing or key in existing or "company:" + key.split("|")[1] in existing:
+        print(f"   already tracked or applied: {job['title']} – {job['company']}")
         continue
     body = "\n".join([
         f"**[Open the job ad]({job['url']})**", "",
