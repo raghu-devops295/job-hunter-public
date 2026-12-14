@@ -184,6 +184,11 @@ GREENHOUSE = [
     "simscale",            # added by find_companies
     "mavenclinic",            # added by find_companies
     "purestorage",            # added by find_companies
+    "constellrgmbh",            # added by find_companies
+    "ewor",            # added by find_companies
+    "fastly",            # added by find_companies
+    "mozilla",            # added by find_companies
+    "simplesurance",            # added by find_companies
 ]
 
 LEVER = [
@@ -228,6 +233,8 @@ LEVER = [
     "sonarsource",            # added by find_companies
     "swile",            # added by find_companies
     "qualysoft",            # added by find_companies
+    "ewor",            # added by find_companies
+    "laminarprojects",            # added by find_companies
 ]
 
 ASHBY = [
@@ -392,6 +399,10 @@ ASHBY = [
     "snyk",            # added by find_companies
     "vio",            # added by find_companies
     "integral-de",            # added by detect_ats
+    "alephalpha",            # added by find_companies
+    "amber",            # added by find_companies
+    "maven-clinic",            # added by find_companies
+    "uberall",            # added by find_companies
 ]
 
 RECRUITEE = [
@@ -456,6 +467,8 @@ RECRUITEE = [
     "gigastorage",            # added by find_companies
     "machinelearningreply",            # added by find_companies
     "invisix",            # added by find_companies
+    "centraalbureauvoordestatistiek",            # added by find_companies
+    "vdkgroep",            # added by find_companies
 ]
 
 SMARTRECRUITERS = [   # filled by tools/find_companies.py
@@ -513,6 +526,7 @@ SMARTRECRUITERS = [   # filled by tools/find_companies.py
     "renesaselectronics",            # added by find_companies
     "ipsways",            # added by find_companies
     "talan",            # added by find_companies
+    "varrlyn",            # added by find_companies
 ]
 
 PERSONIO = [          # filled by tools/find_companies.py
@@ -593,6 +607,7 @@ PERSONIO = [          # filled by tools/find_companies.py
     "platoapp",            # added by detect_ats
     "4screen",            # added by find_companies
     "banxware",            # added by find_companies
+    "bloomwell",            # added by find_companies
 ]
 
 WORKABLE = [          # filled by tools/find_companies.py
@@ -625,6 +640,7 @@ BAMBOOHR = [          # COMPANY.bamboohr.com (from the AIH relocation list; more
     "pfhtechnology",            # added by find_companies
     "nedap",            # added by find_companies
     "docosoft",            # added by find_companies
+    "munichre",            # added by find_companies
 ]
 TEAMTAILOR = [        # COMPANY.teamtailor.com
     "goodgamestudios", "starship",
@@ -686,6 +702,8 @@ TEAMTAILOR = [        # COMPANY.teamtailor.com
     "gitguardian",            # added by find_companies
     "eficode",            # added by find_companies
     "zenitech",            # added by find_companies
+    "retraced",            # added by find_companies
+    "xci",            # added by find_companies
 ]
 JOIN = [              # join.com/companies/COMPANY (German start-ups, from the AIH list)
     "accountable", "advanced-store", "aeyde", "automaited", "akkuracy", "atopia", "aurahealth1", "autobahn-security",
