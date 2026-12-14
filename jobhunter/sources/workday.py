@@ -13,8 +13,9 @@ Sites that don't exist (404) are listed at the end of the run so you can delete 
 BLOCKED (since 16 Nov 2026): Workday's Cloudflare answers HTTP 429 to every request from GitHub's
 servers (Azure IPs), with any User-Agent and also after waiting. That is not a dead site, so blocked
 sites are reported separately and never as "not found". To get Workday jobs again, send the requests
-through another IP: set the secret WORKDAY_PROXY (e.g. http://user:pass@host:port) or run the
-job hunter on a self-hosted runner (your own PC).
+through another IP. Since Dec 2026 job-hunter.yml runs a daily Workday-only run on your PC
+(self-hosted runner, schedule "7 14 * * *", JOBHUNTER_ONLY=workday). Or set the secret WORKDAY_PROXY
+(e.g. http://user:pass@host:port).
 """
 
 import os

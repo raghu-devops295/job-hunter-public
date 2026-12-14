@@ -79,15 +79,26 @@ def fetch() -> list[dict]:
     # Apify's free plan is $5/month - enough for ONE LinkedIn search a day. Manual "Run workflow" clicks
     # (6 on 30 Nov) used it up and LinkedIn was off from 1-24 Dec. So only the daily scheduled run uses it,
     # unless the repo variable LINKEDIN_ON_MANUAL is "1".
+    # When Apify can't be used (no token, manual run, credit used up / blocked) the FREE LinkedIn guest
+    # search (linkedin_guest.py) is used instead, so LinkedIn jobs keep coming.
+    from jobhunter.sources import linkedin_guest
     event = os.environ.get("GITHUB_EVENT_NAME", "")
     if event and event != "schedule" and os.environ.get("LINKEDIN_ON_MANUAL") != "1":
         print("    LinkedIn via Apify: skipped on manual runs to save the free $5/month "
-              "(set repo variable LINKEDIN_ON_MANUAL=1 to allow)")
-        return []
+              "(set repo variable LINKEDIN_ON_MANUAL=1 to allow) -> free guest search instead")
+        return linkedin_guest.fetch()
     token = os.environ.get("APIFY_TOKEN")
     if not token:
-        print("    LinkedIn via Apify: skipped (no APIFY_TOKEN secret)")
-        return []
+        print("    LinkedIn via Apify: skipped (no APIFY_TOKEN secret) -> free guest search instead")
+        return linkedin_guest.fetch()
+    try:
+        return _fetch_apify(token)
+    except Exception as error:
+        print(f"    ! LinkedIn via Apify failed: {str(error)[:300]} -> free guest search instead")
+        return linkedin_guest.fetch()
+
+
+def _fetch_apify(token: str) -> list[dict]:
     top, other = apify_countries()
     jobs, report = [], []
     for keyword, top_limit, other_limit in SEARCHES:
@@ -105,7 +116,15 @@ def _run(token: str, urls: list[str], limit: int) -> list[dict]:
     run_input = {"urls": urls, "limitPerSource": limit, "scrapeCompany": False, "autoConvertToAiSearch": True}
     response = requests.post(f"https://api.apify.com/v2/acts/{ACTOR}/run-sync-get-dataset-items",
                              headers={"Authorization": f"Bearer {token}"}, json=run_input, timeout=600)
-    response.raise_for_status()
+    if not response.ok:
+        # Apify says WHY in its answer, e.g. 403 {"error": {"type": "platform-feature-disabled",
+        # "message": "Monthly usage hard limit exceeded"}} - show that instead of a bare "403 Forbidden"
+        try:
+            err = response.json().get("error") or {}
+            reason = f"{err.get('type', '')}: {err.get('message', '')}".strip(": ")
+        except ValueError:
+            reason = response.text[:200]
+        raise RuntimeError(f"Apify HTTP {response.status_code} - {reason or response.reason}")
     jobs = []
     for item in response.json():
         raw_id = item.get("id") or (item.get("link") or "").rstrip("/").split("/")[-1].split("?")[0]

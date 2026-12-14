@@ -6,6 +6,11 @@ name: Job hunter
 on:
   schedule:
     - cron: "17 1 * * *"   # 1x a day (UTC) = 06:47 India time (cut from 2x to save Actions minutes; manual "Run workflow" still works)
+    # Workday blocks GitHub's servers (HTTP 429), so Workday is read on YOUR PC once a day: 14:07 UTC = 19:37 India time.
+    # Runs only when the self-hosted runner on your PC is online; if the PC is off, the waiting run is
+    # cancelled by the next day's one (never blocks the GitHub run above). Change the time here; keep the
+    # same text in the 4 places below that check "github.event.schedule == '7 14 * * *'".
+    - cron: "7 14 * * *"
   workflow_dispatch:                # adds a "Run workflow" button for manual runs
     inputs:
       days:
@@ -28,14 +33,17 @@ permissions:
   actions: write     # start the "Find companies" workflow when LinkedIn showed new company careers pages
 
 concurrency:
-  group: job-hunter  # never run two at the same time
-  cancel-in-progress: false
+  # never run two at the same time; the PC Workday run has its own queue so a switched-off PC never
+  # holds up the GitHub run (and a still-waiting PC run is replaced by the next one)
+  group: job-hunter${{ github.event.schedule == '7 14 * * *' && '-pc-workday' || '' }}
+  cancel-in-progress: ${{ github.event.schedule == '7 14 * * *' }}
 
 jobs:
   hunt:
     # Scheduled runs: GitHub's cloud. Manual run with where=my-pc: the self-hosted runner on your PC
     # (labels self-hosted + job-hunter-pc). Workday blocks GitHub's IPs, so only PC runs get Workday jobs.
-    runs-on: ${{ inputs.where == 'my-pc' && fromJSON('["self-hosted", "job-hunter-pc"]') || 'ubuntu-latest' }}
+    # The daily 14:07 UTC schedule also runs on the PC, reading Workday only (JOBHUNTER_ONLY below).
+    runs-on: ${{ (inputs.where == 'my-pc' || github.event.schedule == '7 14 * * *') && fromJSON('["self-hosted", "job-hunter-pc"]') || 'ubuntu-latest' }}
     timeout-minutes: 55
     defaults:
       run:
@@ -95,11 +103,13 @@ jobs:
           APIFY_COUNTRIES: ${{ vars.APIFY_COUNTRIES }}    # optional repo variables; empty = all of lists/countries.txt
           PYTHONUNBUFFERED: "1"
           MAX_AGE_DAYS: ${{ inputs.days || '14' }}         # manual runs can ask for e.g. 1 day
+          JOBHUNTER_ONLY: ${{ github.event.schedule == '7 14 * * *' && 'workday' || '' }}   # daily PC run: Workday only
+          LOG_NAME: ${{ github.event.schedule == '7 14 * * *' && 'job-hunter-pc' || 'job-hunter' }}
         run: |
           set +e
           python run.py > run-output.txt 2>&1; status=$?
-          python tools/save_log.py run-output.txt job-hunter
-          echo "Robot finished with exit code $status (details: logs/job-hunter/<date>.txt in the private repo)."
+          python tools/save_log.py run-output.txt "$LOG_NAME"
+          echo "Robot finished with exit code $status (details: logs/$LOG_NAME/<date>.txt in the private repo)."
           exit $status
 
       # LinkedIn job -> company's own careers site: save it and let "Find companies" detect its hiring

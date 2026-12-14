@@ -2,17 +2,37 @@
 from jobhunter.sources import apify_linkedin
 
 
-def test_skipped_without_token(monkeypatch):
+def test_without_token_uses_free_guest_search(monkeypatch):
+    from jobhunter.sources import linkedin_guest
     monkeypatch.delenv("APIFY_TOKEN", raising=False)
-    assert apify_linkedin.fetch() == []
+    monkeypatch.setattr(linkedin_guest, "fetch", lambda: ["guest"])
+    assert apify_linkedin.fetch() == ["guest"]
+
+
+def test_apify_403_falls_back_and_shows_reason(monkeypatch, capsys):
+    from jobhunter.sources import linkedin_guest
+    monkeypatch.setenv("APIFY_TOKEN", "x")
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "schedule")
+
+    class Denied:
+        ok, status_code, reason, text = False, 403, "Forbidden", ""
+        def json(self):
+            return {"error": {"type": "platform-feature-disabled", "message": "Monthly usage hard limit exceeded"}}
+
+    monkeypatch.setattr(apify_linkedin.requests, "post", lambda *a, **k: Denied())
+    monkeypatch.setattr(linkedin_guest, "fetch", lambda: ["guest"])
+    assert apify_linkedin.fetch() == ["guest"]
+    assert "Monthly usage hard limit exceeded" in capsys.readouterr().out
 
 
 def test_focus_searches_and_title_filter(monkeypatch):
     monkeypatch.setenv("APIFY_TOKEN", "x")
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "schedule")
     monkeypatch.delenv("APIFY_COUNTRIES", raising=False)
     calls = []
 
     class Fake:
+        ok = True
         def raise_for_status(self): pass
         def json(self):
             return [{"id": "4012345", "title": "Azure DevOps Engineer", "companyName": "Adyen",

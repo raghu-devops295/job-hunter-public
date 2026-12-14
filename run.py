@@ -16,6 +16,7 @@ Run:  py run.py          -> only NEW jobs
       py run.py --all    -> all matching jobs, new and old
 """
 
+import os
 import re
 from pathlib import Path
 import sys
@@ -29,7 +30,28 @@ from jobhunter.scoring import MIN_SCORE, MY_ROLE_IN_TITLE, group_same_job, remov
 from jobhunter.sources import apify_linkedin, arbeitnow, bundesagentur, company_boards, enterprise, more_boards, remote_boards, workday
 
 
+def fetch_workday() -> list[dict]:
+    print("3/5 Workday career sites (banks & big tech)...")
+    found, not_found = workday.fetch_all(companies.WORKDAY)
+    print(f"    {len(found)} jobs")
+    if not_found:
+        print(f"    not found (delete these from WORKDAY in companies.py): {', '.join(not_found)}")
+    if workday.blocked:
+        if len(workday.blocked) == len(companies.WORKDAY):
+            print(f"    ! Workday blocked this IP for all {len(workday.blocked)} sites ({workday.blocked[0].split('(')[-1].rstrip(')')})"
+                  f" - the daily Workday run on your PC gets these jobs (or set the WORKDAY_PROXY secret)")
+        else:
+            print(f"    ! blocked or failed (do NOT delete, try again later): {', '.join(workday.blocked)}")
+    return found
+
+
 def fetch_everything() -> list[dict]:
+    # JOBHUNTER_ONLY=workday: the daily run on your PC reads only Workday (it blocks GitHub's servers);
+    # every other source is already read by the GitHub run.
+    if os.environ.get("JOBHUNTER_ONLY", "").strip().lower() == "workday":
+        print("Workday-only run (on your PC).")
+        return fetch_workday()
+
     jobs = []
 
     print("1/5 Arbeitnow...")
@@ -57,18 +79,7 @@ def fetch_everything() -> list[dict]:
         print(f"    not found (delete these from companies.py): {', '.join(not_found)}")
     jobs += found
 
-    print("3/5 Workday career sites (banks & big tech)...")
-    found, not_found = workday.fetch_all(companies.WORKDAY)
-    print(f"    {len(found)} jobs")
-    if not_found:
-        print(f"    not found (delete these from WORKDAY in companies.py): {', '.join(not_found)}")
-    if workday.blocked:
-        if len(workday.blocked) == len(companies.WORKDAY):
-            print(f"    ! Workday blocked this IP for all {len(workday.blocked)} sites ({workday.blocked[0].split('(')[-1].rstrip(')')})"
-                  f" - set the WORKDAY_PROXY secret or use a self-hosted runner (see jobhunter/sources/workday.py)")
-        else:
-            print(f"    ! blocked or failed (do NOT delete, try again later): {', '.join(workday.blocked)}")
-    jobs += found
+    jobs += fetch_workday()
 
     print("4/5 Job boards (Remotive, RemoteOK, Himalayas, Jobicy, NoFluffJobs, JustJoin.it, WeWorkRemotely, Working Nomads)...")
     jobs += remote_boards.fetch_all()
